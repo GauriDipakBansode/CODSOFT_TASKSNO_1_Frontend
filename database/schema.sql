@@ -1,0 +1,15 @@
+-- PortfolioHub schema is applied with Alembic, not by running this file.
+-- Current revision: 20261219_0002
+--
+-- Tables:
+--   users                account identity, including optional contact fields
+--   portfolios           one row per portfolio, owned by users.id
+--   templates            shared layout choices
+--   portfolio_sections   optional ordered text blocks for a portfolio
+--   projects             portfolio projects
+--   skills               portfolio skills
+--   experiences          portfolio work experience
+--   education            portfolio education
+--   social_links         portfolio social links
+--
+-- From the backend directory: alembic upgrade head

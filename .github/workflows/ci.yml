@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --audit-level=high
+
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DB_SERVER: localhost
+      DB_NAME: portfoliohub_ci
+      DB_DRIVER: "ODBC Driver 18 for SQL Server"
+      FRONTEND_ORIGINS: http://localhost:5173
+      TRUSTED_HOSTS: localhost,127.0.0.1,testserver
+      JWT_ISSUER: portfoliohub-ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - name: Create ephemeral test signing key
+        run: python -c "import secrets; print('JWT_SECRET_KEY=' + secrets.token_urlsafe(48))" >> "$GITHUB_ENV"
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m compileall -q app migrations tests
+      - run: python -m pytest -q
+      - run: python -m pip install pip-audit
+      - run: pip-audit -r requirements.txt

@@ -1,0 +1,3 @@
+-- The initial Alembic content migration seeds the three active portfolio templates.
+-- From the backend directory, use: alembic upgrade head
+-- Add future reference data through a reviewed, reversible Alembic data migration.
